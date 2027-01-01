@@ -1,18 +1,20 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Cloudroom</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Cloudroom · Atmosphere Studio</title>
 <style>
-*{box-sizing:border-box}body{margin:4vw auto;width:92%;max-width:1460px;background:#10161d;color:#eae7df;font:15px system-ui}header,nav,label{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font:38px Georgia;margin:0}header{margin-bottom:24px}small,output,summary{color:#efbb91}main{display:grid;grid-template-columns:1fr 280px;gap:24px}canvas{width:100%;display:block;border-radius:10px;background:repeating-conic-gradient(#292f36 0 25%,#343b42 0 50%) 0/24px 24px}button,select{background:#242d37;color:inherit;font:inherit;padding:10px 14px;border:0;border-radius:6px;cursor:pointer}button:hover,button:first-child{background:#f2c39e;color:#242023}nav{justify-content:flex-start;margin:16px 0}aside{padding:18px;background:#19212a;border-radius:10px}input{width:100%;accent-color:#efbb91;margin:4px 0 13px}p{color:#adbcc9;line-height:1.6}summary{cursor:pointer}section{min-width:0}@media(max-width:850px){main{display:flex;flex-direction:column}body{font-size:14px}}
+*{box-sizing:border-box}body{margin:0;background:#101418;color:#e9e8e3;font:14px system-ui;--gold:#ffbf8b}header,nav,label,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,label,.row{justify-content:space-between}header{padding:15px 2vw;border-bottom:1px solid #32383f}h1{font:32px Georgia;margin:0}small,h2{font:600 11px system-ui;letter-spacing:1.7px;text-transform:uppercase;color:var(--gold)}h2{margin:18px 0 12px}main{display:grid;grid-template-columns:minmax(0,1fr) 304px}section{padding:1.6vw;position:sticky;top:0;align-self:start}aside{padding:0 20px 24px;background:#181e24;border-left:1px solid #313840;min-height:92vh}button,select{cursor:pointer;border:1px solid #384049;border-radius:7px;background:#242b32;color:inherit;padding:9px 11px;font:inherit}button:hover,select:hover{border-color:var(--gold)}button.on,#png{background:var(--gold);color:#231a15}#stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;margin:13px 0;touch-action:none;background:repeating-conic-gradient(#292f36 0 25%,#343b42 0 50%) 0/24px 24px;cursor:grab}canvas,#pins{position:absolute;width:100%;height:100%;inset:0}#pins{pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);background:#111921ab;border:1px solid white;border-radius:50%;width:26px;height:26px;color:white;text-align:center;line-height:24px}.hot{background:#ffbf8b;color:#121212}input{width:100%;accent-color:var(--gold);height:13px;margin:0 0 8px}output{font:13px monospace;color:#ffd0ac}p,summary,a,#status{color:#abbac5;line-height:1.55}a,summary{cursor:pointer}summary{margin:14px 0}#hint{min-height:44px}#status{font:12px monospace}#list{flex:1}#tools{gap:4px}#tools button{padding:8px 10px}hr{border:none;border-top:1px solid #343a41;margin:17px 0}button:disabled{opacity:.4}body.big aside,body.big header{display:none}body.big main{display:block;max-width:154vh;margin:auto}body.big section{padding:10px}
+@media(max-width:900px){main{display:block}section{position:relative;padding:12px}aside{min-height:0}button,select{padding:8px;font-size:13px}header{padding:12px}input{height:19px}}
 </style>
-<header><h1>Cloudroom</h1><small>01 &nbsp; / &nbsp; ATMOSPHERE STUDIO &nbsp; / &nbsp; <a style="color:inherit" href="https://github.com/dcollierphoto/atmosphere-studio/blob/main/Atmosphere-Studio-Recipes.md">Recipes</a></small></header>
-<main><section><canvas id=view width=960 height=540></canvas>
-<nav><button id=png>Export PNG</button><select id=size><option>1920</option><option>3840</option><option>960</option></select><select id=bg><option>Sky</option><option>Transparent</option></select><button id=play>Play wind</button></nav>
-<nav><button id=save>Save preset</button><button id=openFile>Load preset</button><input hidden type=file id=file accept=".json"><button id=source>Get game code</button></nav>
-<details><summary>Recipe & game integration</summary>
-<p>Combine overlapping spheres with a smooth minimum. Stretch the upper lobes, then displace their surface with five scales of repeating 3D noise. Turn the soft boundary into density. Walk through it from front to back, accumulating opacity. At each occupied point sample toward the sun for shadows. Blend three attenuation distances to approximate light bouncing inside, then boost light traveling toward the camera for luminous edges.</p>
-<p>For Photoshop, choose Transparent and export at 3840 pixels wide. For a distant game cloud, use that PNG on a camera-facing plane. Save JSON alongside it to reproduce this view and wind position.</p>
-<p>For live WebGL 2, load the downloaded JS as a classic script. Use a dedicated canvas. Call <code>const draw = createCloud(canvas)</code> once, then <code>draw(preset, true, 48)</code> with parsed JSON, transparency and step count. Animate by increasing preset.time in seconds. Use a low-resolution layer and composite behind terrain. The canvas owns its context. Other engines require porting the GLSL and noise texture. The view uses a fixed camera looking down negative Z.</p></details><p id=msg></p></section>
-<aside><nav style="margin-top:0"><select id=look><option>Apricot dusk</option><option>Island noon</option><option>Storm front</option></select><button id=reset>Reset</button></nav><div id=controls></div></aside></main>
+<header><div><small>Atmosphere Studio &nbsp; / &nbsp; 02</small><h1>Cloudroom</h1></div><nav><button id=undo>Undo</button><button id=load>Open scene</button><input type=file id=file accept=".json" hidden><button id=save>Save scene</button><button id=code>Game code</button></nav></header>
+<main><section><div class=row><nav id=tools><button>Orbit</button><button>Move</button><button>Sculpt</button><button>Walk</button><button>Fly</button></nav><nav><button id=focusCloud>Frame</button><button id=home>See all</button><button id=big>Expand</button></nav></div>
+<div id=stage><canvas id=view width=640 height=360></canvas><div id=pins></div></div>
+<div class=row><nav><button id=play>▷ Wind</button><button id=inside>Enter cloud</button></nav><span id=status></span></div><p id=hint></p>
+<hr><div class=row><nav><select id=bg aria-label=Background><option>Sky</option><option>Transparent</option></select><select id=size aria-label="Export width"><option>1920</option><option>3840</option><option>960</option></select><button id=png>Export PNG</button></nav><select id=quality aria-label=Preview><option>Balanced</option><option>Fast</option><option>Fine</option></select></div>
+<p id=msg role=status></p>
+<details><summary>Controls & game integration</summary><p>Click a cloud in Orbit or choose its number in Move. Drag empty sky to orbit. Scroll to travel forward or backward. Right-drag to pan. Frame centers the selected cloud. See all recovers the whole scene. On a trackpad use two-finger scrolling.</p>
+<p>In Sculpt drag a numbered puff, then adjust its radius or depth. For finer placement orbit to another angle. In Fly drag to look, use WASD to travel, Q/E to descend or rise and Shift for speed. Hold W to pass through. Escape returns to Orbit. Undo restores edits. Save scene downloads JSON including your camera and light. Open scene also accepts original Cloudroom presets.</p>
+<p>Load the downloaded game code as a classic WebGL 2 script. Use a dedicated canvas. Call <code>const draw = createCloud(canvas)</code> once and <code>draw(scene, true, 48)</code> with parsed scene JSON. Update scene.eye, yaw, pitch (radians) and light.time (seconds) before each frame. Use false for a sky background. Shadows are local to each cloud. <a href="https://github.com/dcollierphoto/atmosphere-studio/blob/main/Atmosphere-Studio-Recipes.md">Read the recipes</a> · <a href="classic.html">Classic version</a></p></details>
+</section><aside><div class=row><h2>Clouds</h2><button id=add>+ Add cloud</button></div><nav><select id=list aria-label=Cloud></select><button id=copy>Copy</button><button id=del>Delete</button></nav><div id=sculpt></div><div id=object></div><hr><div class=row><h2>Sky & camera</h2><select id=look aria-label=Lighting><option>Apricot dusk</option><option>Island noon</option><option>Storm front</option><option>Silver lining</option></select></div><div id=light></div></aside></main>
 <script id=engine>
-// Cloudroom 1.0 | WebGL2. draw(settings, transparent, steps)
+// Cloudroom 2.0 | WebGL2. draw(settings, transparent, steps)
 function createCloud(canvas){
 const g=canvas.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true})
 if(!g)throw Error('WebGL 2 is required. Enable hardware acceleration or try another browser.')
@@ -25,19 +27,21 @@ shader(g.VERTEX_SHADER,`void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_Ve
 shader(g.FRAGMENT_SHADER,`precision highp float;
 uniform highp sampler3D tex;
 uniform vec2 res;
-uniform float seed,height,detail,density,angle,elevation,warmth,bounce,zoom,time,clearBG,steps;
+uniform float angle,elevation,warmth,bounce,zoom,time,clearBG,steps;
 out vec4 frag;
+uniform vec3 eye,forwardV,rightV,upV;
+uniform vec4 centers[10],sizes[10],props[10],lobes[50];
+uniform int count;
+vec3 localDir(vec3 p,int k){
+vec2 r=props[k].zw;
+return vec3(dot(p.xz,r),p.y,dot(p.xz,vec2(-r.y,r.x)))/sizes[k].xyz;}
 float noise3(vec3 p){return textureLod(tex,p/64.,0.).r-.5;}
 float joinS(float a,float b){float k=max(.0,.29-abs(a-b));return min(a,b)-k*k*.25/.29;}
-float field(vec3 p,bool fine){
-p.y+=.48;
-p.y/=height;
+float field(vec3 p,bool fine,int k){
+float seed=centers[k].w,detail=props[k].x;
+p.y+=.24;
 float d=length(p*vec3(.49,1.8,1.))-.78;
-d=joinS(d,length(p-vec3(-.34,.66,0.))-.78);
-d=joinS(d,length(p-vec3(.45,.36,.22))-.69);
-d=joinS(d,length(p-vec3(-1.05,.26,.21))-.5);
-d=joinS(d,length(p-vec3(.98,.15,-.1))-.5);
-d=joinS(d,length(p-vec3(-.22,.16,.68))-.44);
+for(int j=0;j<5;j++){vec4 l=lobes[k*5+j];d=joinS(d,length(p-l.xyz)-l.w);}
 if(d>.72)return 0.;
 vec3 q=p*3.+vec3(seed*2.31-time*.13,seed*.82-time*.04,seed);
 float n=noise3(q)*.76+noise3(q*2.07)*.39+noise3(q*4.21)*.21;
@@ -45,29 +49,53 @@ if(fine)n+=noise3(q*8.56)*.105+noise3(q*17.3)*.055;
 return smoothstep(-.14,.19,-d+n*detail);}
 void main(){
 vec2 uv=(gl_FragCoord.xy-.5*res)/res.y;
-vec3 ro=vec3(0.,.27,4.),rd=normalize(vec3(uv*2.9/zoom,-4.));
+vec3 ro=eye,rd=normalize(forwardV+(rightV*uv.x+upV*uv.y)*.725/zoom);
 float a=radians(angle),e=radians(elevation);
 vec3 sun=vec3(cos(e)*sin(a),sin(e),cos(e)*cos(a));
 float mu=max(0.,dot(rd,sun));
-vec3 sky=mix(mix(vec3(.73,.86,1.),vec3(.078,.31,.65),smoothstep(-.65,.55,uv.y)),mix(vec3(1.,.48,.26),vec3(.12,.115,.25),smoothstep(-.6,.55,uv.y)),warmth);
+vec3 sky=mix(mix(vec3(.73,.86,1.),vec3(.078,.31,.65),smoothstep(-.65,.55,rd.y*1.55)),mix(vec3(1.,.48,.26),vec3(.065,.08,.21),smoothstep(-.6,.55,rd.y*1.55)),warmth);
 vec3 light=mix(vec3(1.,.98,.91),vec3(1.,.52,.24),warmth);
 sky+=light*(.48*pow(mu,28.)+3.*pow(mu,1500.));
-float dt=3.7/steps,T=1.;
+float lo[10],hi[10],speed[10],start=1e6;
+vec3 origin[10],dir[10];
+for(int k=0;k<10;k++){
+ if(k>=count)break;
+ vec3 o=localDir(ro-centers[k].xyz,k),v=localDir(rd,k);
+ origin[k]=o;dir[k]=v;speed[k]=length(v);
+ vec3 n=v/speed[k];float b=dot(o,n),h=b*b-dot(o,o)+sizes[k].w*sizes[k].w;
+ lo[k]=1e6;hi[k]=-1.;
+ if(h>0.&&sqrt(h)>b){lo[k]=max(0.,(-b-sqrt(h))/speed[k]);hi[k]=(sqrt(h)-b)/speed[k];start=min(start,lo[k]);}
+}
+float T=1.,t=start;
 vec3 col=vec3(0.);
 float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-for(int i=0;i<192;i++){
-if(float(i)>=steps||T<.004)break;
-vec3 p=ro+rd*(2.15+(float(i)+jitter)*dt);
-float rho=field(p,true);
-if(rho<.001)continue;
+for(int i=0;i<600;i++){
+ if(t>=1e5||T<.004)break;
+ float dt=1e6,nextT=1e6;
+ for(int k=0;k<10;k++){
+ if(k>=count)break;
+ if(t<lo[k])nextT=min(nextT,lo[k]);
+ else if(t<hi[k])dt=min(dt,4./(steps*speed[k]));}
+ if(dt>1e5){t=nextT;continue;}
+ dt=min(dt,nextT-t);
+ float at=t+jitter*dt;t+=dt;
+ float rho=0.;int id=0;vec3 p=vec3(0.);
+ for(int k=0;k<10;k++){
+ if(k>=count)break;
+ if(at<lo[k]||at>hi[k])continue;
+ vec3 point=origin[k]+dir[k]*at;
+ float r=field(point,true,k)*props[k].y;
+ if(r>rho){rho=r;id=k;p=point;}}
+ if(rho<.001)continue;
+ vec3 ls=localDir(sun,id);
 float tau=0.,s=.044;
-for(int j=0;j<6;j++){tau+=field(p+sun*s,false)*s*.8;s*=1.86;}
-tau*=density;
+for(int j=0;j<6;j++){tau+=field(p+normalize(ls)*s,false,id)*s*.8;s*=1.86;}
+tau*=props[id].y/length(ls);
 float direct=exp(-tau)*(1.+4.*pow(mu,14.));
 float diffuse=bounce*(.42*exp(-tau*.32)+.19*exp(-tau*.09));
 vec3 ambient=mix(vec3(.23,.33,.51),vec3(.125,.062,.113),warmth)*clamp(.86+p.y*.54,.32,1.6);
-float op=1.-exp(-rho*dt*density);
-col+=T*op*(ambient+light*(direct+diffuse));T*=1.-op;}
+float op=1.-exp(-rho*dt);
+col+=T*op*mix(ambient+light*(direct+diffuse),sky,clearBG>.5?0.:1.-exp(-max(at-5.,0.)*.024));T*=1.-op;}
 float alpha=1.-T;
 col=clearBG>.5?col/max(.00001,alpha):col+T*sky;
 frag=vec4(pow(1.-exp(-col*1.42),vec3(.4545)),clearBG>.5?alpha:1.);}`)
@@ -80,28 +108,165 @@ g.texImage3D(g.TEXTURE_3D,0,g.R8,64,64,64,0,g.RED,g.UNSIGNED_BYTE,data)
 return function draw(settings,transparent=false,steps=64){
 g.viewport(0,0,canvas.width,canvas.height)
 g.uniform2f(g.getUniformLocation(program,'res'),canvas.width,canvas.height)
-for(let [k,v] of Object.entries({...settings,clearBG:+transparent,steps:Math.min(192,steps)}))g.uniform1f(g.getUniformLocation(program,k),v)
+const loc=k=>g.getUniformLocation(program,k),cs=settings.clouds
+for(let [k,v] of Object.entries({...settings.light,clearBG:+transparent,steps}))g.uniform1f(loc(k),v)
+for(let [k,v] of Object.entries(basis(settings)))g.uniform3fv(loc(k),v)
+g.uniform1i(loc('count'),cs.length)
+function send(k,f){g.uniform4fv(loc(k+'[0]'),new Float32Array(cs.flatMap(f)))}
+send('centers',c=>[...c.pos,c.seed])
+send('sizes',c=>[c.width,c.height,c.depth,Math.max(2.16,...c.parts.map(([x,y,z,r])=>Math.hypot(x,y-.24,z)+r+.64))])
+send('props',c=>[c.detail,c.density,Math.cos(c.spin*Math.PI/180),Math.sin(c.spin*Math.PI/180)])
+send('lobes',c=>c.parts.flat())
 g.drawArrays(g.TRIANGLES,0,3)}
 }
-</script>
-<script>
-const $=id=>document.getElementById(id),c=$('view'),limits={seed:[0,999,1],height:[.5,1.35,.01],detail:[0,1.6,.01],density:[1,22,.1],angle:[-180,180,1],elevation:[-10,90,1],warmth:[0,1,.01],bounce:[0,2,.01],zoom:[.6,2,.01],time:[0,500,.01]},keys=Object.keys(limits)
-let draw,p,playing=false,last,timer
+function basis({yaw:a,pitch:b,eye}){
+const x=Math.sin(a),z=Math.cos(a),y=Math.sin(b),h=Math.cos(b)
+return {eye,forwardV:[x*h,y,-z*h],rightV:[z,0,x],upV:[-x*y,h,z*y]}}
+</script><script>const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),add=(a,b,m=1)=>a.map((v,i)=>v+b[i]*m),sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),clone=x=>JSON.parse(JSON.stringify(x))
 window.onerror=m=>$('msg').textContent=m
-draw=createCloud(c)
-function render(n=88){draw(p,$('bg').selectedIndex===1,n)}
-function sync(){for(let k of keys){$(k).value=p[k];$('o'+k).value=p[k]}render()}
-function stop(){playing=false;$('play').textContent='Play wind'}
-function reset(){stop();let values=[[17,1,1,10,117,16,1,.87,.87,0],[41,.92,.86,8,-56,53,0,1.3,.87,0],[8,1.1,1.29,18,-154,9,.38,.25,1.36,0]][$('look').selectedIndex];p=Object.fromEntries(keys.map((k,i)=>[k,values[i]]));sync()}
-for(let k of keys){let [a,b,d]=limits[k];$('controls').insertAdjacentHTML('beforeend','<label>'+({angle:'Sun direction',time:'Wind time',bounce:'Bounce light'}[k]||k[0].toUpperCase()+k.slice(1))+'<output id=o'+k+'></output><input type=range id='+k+' min='+a+' max='+b+' step='+d+'></label>')
-$(k).oninput=()=>{p[k]=+$(k).value;$('o'+k).value=p[k];render(36);clearTimeout(timer);timer=setTimeout(()=>render(),180)}}
-$('look').onchange=$('reset').onclick=reset;$('bg').onchange=()=>render();reset()
-function tick(t){if(!playing)return;p.time=+((p.time+(t-last)/1000)%500).toFixed(2);last=t;$('time').value=$('otime').value=p.time;render(36);requestAnimationFrame(tick)}
-$('play').onclick=()=>{if(playing){stop();render()}else{playing=true;last=performance.now();$('play').textContent='Pause';requestAnimationFrame(tick)}}
-function download(name,blob){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
-$('source').onclick=()=>download('Cloudroom.js',new Blob([$('engine').textContent],{type:'text/javascript'}))
-$('save').onclick=()=>{stop();render();download('Cloud-'+p.seed+'.json',new Blob([JSON.stringify(p,null,2)],{type:'application/json'}))}
-$('openFile').onclick=()=>$('file').click()
-$('file').onchange=async()=>{try{let obj=JSON.parse(await $('file').files[0].text());if(!keys.every(k=>Number.isFinite(obj[k])&&obj[k]>=limits[k][0]&&obj[k]<=limits[k][1]))throw Error();stop();p=Object.fromEntries(keys.map(k=>[k,obj[k]]));sync();$('msg').textContent='Preset loaded.'}catch{$('msg').textContent='Choose a Cloudroom preset.'}$('file').value=''}
-$('png').onclick=()=>{stop();c.width=+$('size').value;c.height=c.width*9/16;render(144);c.toBlob(b=>{if(b)download('Cloud-'+p.seed+'.png',b)});c.width=960;c.height=540;render()}
+const draw=createCloud(canvas),looks=[[117,16,1,.87],[-56,53,0,1.3],[-154,9,.38,.25],[177,10,.72,.6]]
+function cloud(pos=[0,0,0],seed=17){return {pos,seed,width:1,height:1,depth:1,spin:0,detail:1,density:10,parts:[[-.34,.66,0,.78],[.45,.36,.22,.69],[-1.05,.26,.21,.5],[.98,.15,-.1,.5],[-.22,.16,.68,.44]]}}
+const initial={version:2,eye:[0,.1,5],yaw:0,pitch:0,light:{angle:117,elevation:16,warmth:1,bounce:.87,zoom:.89,time:0},clouds:[cloud(),Object.assign(cloud([-4.6,-.85,-4],86),{width:1.55,height:.68}),Object.assign(cloud([4.3,-.48,-3],42),{height:1.2,width:1.45})]}
+let S=clone(initial),sel=0,part=0,mode='Orbit',drag=null,wind=false,stack=[],keys=new Set(),frame=0,timer,last=0,marks=[],pivot=[0,0,0]
+const C=()=>S.clouds[sel],P=()=>C().parts[part],B=()=>basis(S),scale=c=>[c.width,c.height,c.depth]
+function checkpoint(){stack.push([clone(S),sel,part]);if(stack.length>40)stack.shift();$('undo').disabled=false}
+function rotate(v,a){let x=Math.cos(a),z=Math.sin(a);return [v[0]*x-v[2]*z,v[1],v[0]*z+v[2]*x]}
+function world(c,l){return add(c.pos,rotate(scale(c).map((v,i)=>v*(l[i]-(i===1?.24:0))),c.spin*Math.PI/180))}
+function project(pos){let {forwardV:f,rightV:r,upV:u}=B(),d=sub(pos,S.eye),z=dot(d,f),h=stage.clientHeight*S.light.zoom/.725;return [stage.clientWidth/2+h*dot(d,r)/z,stage.clientHeight/2-h*dot(d,u)/z,z]}
+function pins(){
+marks=[];$('pins').replaceChildren()
+if(mode==='Sculpt'||mode==='Move'){
+let sculpt=mode==='Sculpt'
+;(sculpt?C().parts:S.clouds).forEach((v,i)=>{
+let [x,y,z]=project(sculpt?world(C(),v):v.pos)
+if(z<.03)return
+let n=document.createElement('span');n.className='pin'+(i===(sculpt?part:sel)?' hot':'');n.style.left=x+'px';n.style.top=y+'px';n.textContent=i+1;$('pins').append(n);marks.push({x,y,i,z})})}
+$('status').textContent='Cloud '+(sel+1)+' / '+S.clouds.length+'  ·  '+mode+'  ·  '+len(sub(S.eye,C().pos)).toFixed(1)+' units'
+}
+function render(fine=false){
+let q=$('quality').selectedIndex,w=(fine?[960,640,1440]:[448,288,640])[q]
+if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
+draw(S,$('bg').selectedIndex===1,(fine?[92,60,136]:[36,26,44])[q]);pins()
+}
+function refresh(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();clearTimeout(timer);timer=setTimeout(()=>render(true),260)})}
+const tips={Orbit:'Drag to orbit · Click a cloud to select · Scroll to travel · Right-drag to pan',Move:'Grab a cloud or its number to move it · Shift-drag vertically for depth · Drag empty sky to orbit',Sculpt:'Drag a numbered puff to reshape the cloud · Adjust its radius below · Drag empty sky to orbit',Walk:'Drag to look · W A S D to walk at a fixed altitude · Shift to move faster · Esc to orbit',Fly:'Drag to look · W A S D to fly · Q down / E up · Shift for speed · Scroll to glide · Esc to orbit'}
+function setMode(m){mode=m;keys.clear();pivot=C().pos.slice();for(let b of $('tools').children)b.classList.toggle('on',b.textContent===m);$('hint').textContent=tips[m];sync();refresh()}
+for(let b of $('tools').children)b.onclick=()=>setMode(b.textContent)
+function controls(id,obj,rows){
+let root=$(id);root.replaceChildren()
+for(let [k,name,min,max,step=.01] of rows){
+let label=document.createElement('label')
+label.innerHTML=name+'<output></output><input type=range min="'+min+'" max="'+max+'" step="'+step+'">'
+let [out,input]=label.children;out.value=input.value=+obj[k].toFixed(2)
+input.onpointerdown=checkpoint;input.onkeydown=e=>{if(!e.repeat)checkpoint()}
+input.oninput=()=>{obj[k]=+input.value;out.value=obj[k];if(obj===S.light&&k!=='zoom'&&k!=='time')$('look').selectedIndex=-1;refresh()}
+root.append(label)}}
+const objRows=[['width','Width',.25,3],['height','Height',.25,3],['depth','Depth',.25,3],['spin','Rotation °',-180,180,1],['detail','Turbulence',0,1.6],['density','Density',1,22,.1],['seed','Seed',0,999,1]]
+const lightRows=[['angle','Sun direction °',-180,180,1],['elevation','Elevation °',-10,90,1],['warmth','Warmth',0,1],['bounce','Bounce light',0,2],['zoom','Lens zoom',.4,2.5],['time','Wind time',0,500,.01]]
+function sync(){
+$('list').innerHTML=S.clouds.map((c,i)=>'<option>Cloud '+(i+1)+'</option>').join('');$('list').selectedIndex=sel
+$('add').disabled=$('copy').disabled=S.clouds.length>=10;$('del').disabled=S.clouds.length===1;$('undo').disabled=!stack.length
+controls('object',C(),objRows);$('object').prepend(Object.assign(document.createElement('h2'),{textContent:'Shape'}))
+controls('light',S.light,lightRows);$('look').selectedIndex=looks.findIndex(a=>a.every((v,i)=>S.light[lightRows[i][0]]===v))
+controls('sculpt',P(),mode==='Sculpt'?[[3,'Puff '+(part+1)+' radius',.12,1.3],[2,'Puff depth',-1.7,1.7]]:[])
+if(mode==='Sculpt')$('sculpt').prepend(document.createElement('hr'))
+}
+function select(i){sel=i;part=0;pivot=C().pos.slice();sync();refresh()}
+$('list').onchange=()=>select($('list').selectedIndex)
+$('look').onchange=()=>{checkpoint();looks[$('look').selectedIndex].forEach((v,i)=>S.light[lightRows[i][0]]=v);sync();refresh()}
+function insert(copy){
+checkpoint();let c=copy?clone(C()):cloud([0,0,0],Math.floor(Math.random()*1000)),{forwardV:f,rightV:r}=B()
+let d=Math.max(4,dot(sub(C().pos,S.eye),f))
+c.pos=add(add(S.eye,f,d),r,(S.clouds.length%2?1:-1)*d*.32/S.light.zoom)
+if(!copy){c.height=.55+Math.random()*.9;c.spin=Math.floor(Math.random()*200)-100}
+S.clouds.push(c);select(S.clouds.length-1);setMode('Move')}
+$('add').onclick=()=>insert(false);$('copy').onclick=()=>insert(true)
+$('del').onclick=()=>{checkpoint();S.clouds.splice(sel,1);select(Math.max(0,sel-1))}
+$('undo').onclick=()=>{if(stack.length){[S,sel,part]=stack.pop();setMode(mode)}}
+function frameAt(pos,d){setMode('Orbit');pivot=pos.slice();S.eye=add(pos,B().forwardV,-d*S.light.zoom);refresh()}
+$('focusCloud').onclick=()=>frameAt(C().pos,5*Math.max(...scale(C())))
+$('home').onclick=()=>{S.yaw=S.pitch=0;let mid=[0,1,2].map(i=>S.clouds.reduce((s,c)=>s+c.pos[i],0)/S.clouds.length);frameAt(mid,Math.max(...S.clouds.map(c=>len(sub(mid,c.pos))+2*Math.max(...scale(c))))*2.9)}
+$('inside').onclick=()=>{setMode('Fly');S.eye=world(C(),[0,0,0]);refresh()}
+$('big').onclick=()=>{$('big').textContent=document.body.classList.toggle('big')?'Collapse':'Expand';pins()}
+function pick(x,y){
+let best=Infinity,idx=-1
+S.clouds.forEach((c,i)=>{
+for(let l of [[0,0,0,1],...c.parts]){
+let [u,v,z]=project(world(c,l));if(z<=0)continue
+let r=stage.clientHeight*S.light.zoom*l[3]/(.725*z)
+if(Math.hypot((x-u)/(l[3]===1?1.48:1)/c.width,(y-v)/(l[3]===1?.46:1)/c.height)<r&&z<best){idx=i;best=z}}})
+return idx}
+stage.oncontextmenu=e=>e.preventDefault()
+stage.onpointerdown=e=>{
+if(drag)return
+stage.setPointerCapture(e.pointerId)
+let rect=stage.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top
+let mark=marks.find(m=>Math.hypot(m.x-x,m.y-y)<19),idx=mode==='Move'&&mark?mark.i:pick(x,y)
+let type=e.button===2?'pan':['Walk','Fly'].includes(mode)?'look':mode==='Sculpt'&&mark?'puff':mode==='Move'&&idx>=0?'move':'orbit'
+if(type==='move')select(idx)
+if(type==='puff'){part=mark.i;sync();pins()}
+if(type==='move'||type==='puff')checkpoint()
+drag={id:e.pointerId,type,idx,x:e.clientX,y:e.clientY,moved:0,z:Math.max(.2,type==='puff'?mark.z:project(C().pos)[2])}}
+stage.onpointermove=e=>{
+if(!drag||drag.id!==e.pointerId)return
+let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy)
+let {forwardV:f,rightV:r,upV:u}=B(),m=drag.z*.725/(stage.clientHeight*S.light.zoom)
+let delta=e.shiftKey?add([0,0,0],f,-dy*m*2):add(add([0,0,0],r,dx*m),u,-dy*m)
+switch(drag.type){
+case 'pan':S.eye=sub(S.eye,delta);pivot=sub(pivot,delta);break
+case 'move':C().pos=add(C().pos,delta);pivot=C().pos.slice();break
+case 'puff':rotate(delta,-C().spin*Math.PI/180).forEach((v,i)=>P()[i]=clip(P()[i]+v/scale(C())[i],-1.7,1.7));break
+default:{
+let orbit=drag.type==='orbit'
+let off=sub(S.eye,pivot);S.yaw+=(orbit?-1:1)*dx*.006;S.pitch=clip(S.pitch+(orbit?1:-1)*dy*.006,-1.57079,1.57079)
+if(orbit){
+let b=B(),v=add(add(add(pivot,b.rightV,dot(off,r)),b.upV,dot(off,u)),b.forwardV,dot(off,f))
+S.eye=len(off)<.02?pivot.slice():v}}}
+refresh()}
+stage.onlostpointercapture=e=>{if(!drag||drag.id!==e.pointerId)return
+if(drag.type==='orbit'&&drag.moved<4&&drag.idx>=0)select(drag.idx)
+if(drag.type==='puff')sync();drag=null}
+stage.onwheel=e=>{e.preventDefault();let step=clip(e.deltaY*(e.deltaMode?16:1),-180,180)*.003
+S.eye=add(S.eye,mode==='Walk'?[Math.sin(S.yaw),0,-Math.cos(S.yaw)]:B().forwardV,-step);if(dot(sub(pivot,S.eye),B().forwardV)<.1&&!['Walk','Fly'].includes(mode))setMode('Fly');refresh()}
+window.onresize=pins
+window.onkeydown=e=>{
+if(e.metaKey||e.ctrlKey){if(e.key==='z'){e.preventDefault();$('undo').click()}return}
+let k=e.key.toLowerCase()
+if(k==='escape'){if(document.body.classList.contains('big'))$('big').click();setMode('Orbit')}
+if(!['w','a','s','d','q','e','shift'].includes(k))return
+if(!['Walk','Fly'].includes(mode)&&k!=='shift')setMode('Fly')
+keys.add(k)}
+window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>keys.clear()
+function tick(t){
+let dt=Math.min(.08,(t-last)/1000);last=t
+if(wind){S.light.time=(S.light.time+dt)%500;let el=$('light').lastChild;el.firstChild.nextSibling.value=el.lastChild.value=S.light.time.toFixed(2)}
+let move=['Walk','Fly'].includes(mode)&&keys.size
+if(move){
+let {forwardV:f,rightV:r}=B(),speed=(keys.has('shift')?5:1.25)*dt
+if(mode==='Walk')f=[Math.sin(S.yaw),0,-Math.cos(S.yaw)]
+for(let [a,b,v] of [['w','s',f],['d','a',r],['e','q',[0,mode==='Walk'?0:1,0]]])S.eye=add(S.eye,v,speed*(keys.has(a)-keys.has(b)))}
+if(move||wind)refresh()
+requestAnimationFrame(tick)}
+function play(v){wind=v;$('play').textContent=v?'Ⅱ Pause':'▷ Wind'}
+$('play').onclick=()=>play(!wind)
+$('quality').onchange=$('bg').onchange=refresh
+function download(name,blob){if(!blob)throw Error('Export failed. Try a smaller size.');let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('save').onclick=()=>{play(false);download('Cloudroom-scene.json',new Blob([JSON.stringify(S,null,2)],{type:'application/json'}))}
+$('code').onclick=()=>download('Cloudroom.js',new Blob([$('engine').textContent],{type:'text/javascript'}))
+function parseScene(data){
+let s=clone(initial)
+if(!data.version){s.clouds=[cloud()];for(let [k] of objRows)if(k in data)s.clouds[0][k]=data[k];for(let [k] of lightRows)s.light[k]=data[k];s.eye=[0,.03,4]}
+else s=data
+let vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<1e5)
+let valid=(o,rows)=>rows.every(([k,_,a,b])=>Number.isFinite(o[k])&&o[k]>=a&&o[k]<=b)
+if(s.version!==2||!vec(s.eye,3)||!vec([s.yaw,s.pitch],2)||!valid(s.light,lightRows)||!Array.isArray(s.clouds)||!s.clouds.length||s.clouds.length>10||!s.clouds.every(c=>vec(c.pos,3)&&valid(c,objRows)&&c.parts.length===5&&c.parts.every(v=>vec(v,4)&&v.every(x=>Math.abs(x)<=1.7)&&v[3]>0)))throw Error('Invalid scene')
+return s}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async()=>{try{
+let scene=parseScene(JSON.parse(await $('file').files[0].text()));checkpoint();play(false);S=scene;sel=part=0;setMode('Orbit');$('msg').textContent='Scene loaded.'}
+catch{$('msg').textContent='Choose a Cloudroom scene or preset JSON file.'}$('file').value=''}
+$('png').onclick=()=>{play(false);let w=+$('size').value
+if(w>canvas.getContext('webgl2').getParameter(0x84E8))return $('msg').textContent='Choose a smaller export size.'
+canvas.width=w;canvas.height=w*9/16;draw(S,$('bg').selectedIndex===1,144);canvas.toBlob(b=>download('Cloudroom.png',b));refresh()}
+setMode('Orbit');requestAnimationFrame(tick)
 </script>
