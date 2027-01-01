@@ -3,18 +3,18 @@
 *{box-sizing:border-box}body{margin:0;background:#101418;color:#e9e8e3;font:14px system-ui;--gold:#ffbf8b}header,nav,label,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,label,.row{justify-content:space-between}header{padding:15px 2vw;border-bottom:1px solid #32383f}h1{font:32px Georgia;margin:0}small,h2{font:600 11px system-ui;letter-spacing:1.7px;text-transform:uppercase;color:var(--gold)}h2{margin:18px 0 12px}main{display:grid;grid-template-columns:minmax(0,1fr) 304px}section{padding:1.6vw;position:sticky;top:0;align-self:start}aside{padding:0 20px 24px;background:#181e24;border-left:1px solid #313840;min-height:92vh}button,select{cursor:pointer;border:1px solid #384049;border-radius:7px;background:#242b32;color:inherit;padding:9px 11px;font:inherit}button:hover,select:hover{border-color:var(--gold)}button.on,#png{background:var(--gold);color:#231a15}#stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;margin:13px 0;touch-action:none;background:repeating-conic-gradient(#292f36 0 25%,#343b42 0 50%) 0/24px 24px;cursor:grab}canvas,#pins{position:absolute;width:100%;height:100%;inset:0}#pins{pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);background:#111921ab;border:1px solid white;border-radius:50%;width:26px;height:26px;color:white;text-align:center;line-height:24px}.hot{background:#ffbf8b;color:#121212}input{width:100%;accent-color:var(--gold);height:13px;margin:0 0 8px}output{font:13px monospace;color:#ffd0ac}p,summary,a,#status{color:#abbac5;line-height:1.55}a,summary{cursor:pointer}summary{margin:14px 0}#hint{min-height:44px}#status{font:12px monospace}#list{flex:1}#tools{gap:4px}#tools button{padding:8px 10px}hr{border:none;border-top:1px solid #343a41;margin:17px 0}button:disabled{opacity:.4}body.big aside,body.big header{display:none}body.big main{display:block;max-width:154vh;margin:auto}body.big section{padding:10px}
 @media(max-width:900px){main{display:block}section{position:relative;padding:12px}aside{min-height:0}button,select{padding:8px;font-size:13px}header{padding:12px}input{height:19px}}
 </style>
-<header><div><small>Atmosphere Studio &nbsp; / &nbsp; 02</small><h1>Cloudroom</h1></div><nav><button id=undo>Undo</button><button id=load>Open scene</button><input type=file id=file accept=".json" hidden><button id=save>Save scene</button><button id=code>Game code</button></nav></header>
+<header><div><small>Atmosphere Studio &nbsp; / &nbsp; 02.2</small><h1>Cloudroom</h1></div><nav><button id=undo>Undo</button><button id=load>Open scene</button><input type=file id=file accept=".json" hidden><button id=save>Save scene</button><button id=code>Game code</button></nav></header>
 <main><section><div class=row><nav id=tools><button>Orbit</button><button>Move</button><button>Sculpt</button><button>Walk</button><button>Fly</button></nav><nav><button id=focusCloud>Frame</button><button id=home>See all</button><button id=big>Expand</button></nav></div>
 <div id=stage><canvas id=view width=640 height=360></canvas><div id=pins></div></div>
 <div class=row><nav><button id=play>▷ Wind</button><button id=inside>Enter cloud</button></nav><span id=status></span></div><p id=hint></p>
-<hr><div class=row><nav><select id=bg aria-label=Background><option>Sky</option><option>Transparent</option></select><select id=size aria-label="Export width"><option>1920</option><option>3840</option><option>960</option></select><button id=png>Export PNG</button></nav><select id=quality aria-label=Preview><option>Balanced</option><option>Fast</option><option>Fine</option></select></div>
-<p id=msg role=status></p>
-<details><summary>Controls & game integration</summary><p>Click a cloud in Orbit or choose its number in Move. Drag empty sky to orbit. Scroll to travel forward or backward. Right-drag to pan. Frame centers the selected cloud. See all recovers the whole scene. On a trackpad use two-finger scrolling.</p>
+<hr><div class=row><nav><select id=bg aria-label=Background><option>Sky</option><option>Transparent</option></select><select id=size aria-label="Export width"><option>1920</option><option>3840</option><option>960</option></select><button id=png>Export PNG</button></nav><select id=quality aria-label=Preview><option>Draft</option><option selected>Balanced</option><option>Ultra</option><option>Photographic</option></select></div>
+<div class=row style="margin-top:12px"><span id=progress style="color:#b5c6d7;font:12px monospace"></span><small id=pass></small></div><p id=msg role=status></p>
+<details><summary>Controls & game integration</summary><p>Pause wind and hold the camera still to refine the image. Photographic blends eight passes. Choose an export width separately. Moving the camera cancels refinement. Click a cloud in Orbit or choose its number in Move. Drag empty sky to orbit. Scroll to travel forward or backward. Right-drag to pan. Frame centers the selected cloud. See all recovers the whole scene. On a trackpad use two-finger scrolling.</p>
 <p>In Sculpt drag a numbered puff, then adjust its radius or depth. For finer placement orbit to another angle. In Fly drag to look, use WASD to travel, Q/E to descend or rise and Shift for speed. Hold W to pass through. Escape returns to Orbit. Undo restores edits. Save scene downloads JSON including your camera and light. Open scene also accepts original Cloudroom presets.</p>
 <p>Load the downloaded game code as a classic WebGL 2 script. Use a dedicated canvas. Call <code>const draw = createCloud(canvas)</code> once and <code>draw(scene, true, 48)</code> with parsed scene JSON. Update scene.eye, yaw, pitch (radians) and light.time (seconds) before each frame. Use false for a sky background. Ground sits at the selected world height. Transparent mode hides it but keeps cloud-to-cloud shading. Shadow strength controls both receivers. Try Meadow and Shadow view to see the shadows from above. <a href="https://github.com/dcollierphoto/atmosphere-studio/blob/main/Atmosphere-Studio-Recipes.md">Read the recipes</a> · <a href="classic.html">Classic version</a></p></details>
 </section><aside><div class=row><h2>Clouds</h2><button id=add>+ Add cloud</button></div><nav><select id=list aria-label=Cloud></select><button id=copy>Copy</button><button id=del>Delete</button></nav><div id=sculpt></div><div id=object></div><hr><div class=row><h2>Sky & camera</h2><select id=look aria-label=Lighting><option>Meadow</option><option>Apricot dusk</option><option>Island noon</option><option>Storm front</option><option>Silver lining</option></select></div><nav style="margin:12px 0"><button id=ground>Ground</button><button id=overview>Shadow view</button></nav><div id=terrain></div><div id=light></div></aside></main>
 <script id=engine>
-// Cloudroom 2.1 | WebGL2. draw(settings, transparent, steps)
+// Cloudroom 2.2 | WebGL2. draw(settings, transparent, steps)
 function createCloud(canvas){
 const g=canvas.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true})
 if(!g)throw Error('WebGL 2 is required. Enable hardware acceleration or try another browser.')
@@ -26,7 +26,9 @@ g.attachShader(program,s)}
 shader(g.VERTEX_SHADER,`void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`)
 shader(g.FRAGMENT_SHADER,`precision highp float;
 uniform highp sampler3D tex;
-uniform vec2 res;
+uniform vec2 res,offsetPx;
+uniform highp sampler2D maskTex,historyTex;
+uniform float passIndex;
 uniform float angle,elevation,warmth,bounce,zoom,time,clearBG,steps;
 out vec4 frag;
 uniform vec3 eye,forwardV,rightV,upV;
@@ -46,7 +48,12 @@ for(int j=0;j<5;j++){vec4 l=lobes[k*5+j];d=joinS(d,length(p-l.xyz)-l.w);}
 if(d>.72)return 0.;
 vec3 q=p*3.+vec3(seed*2.31-time*.13,seed*.82-time*.04,seed);
 float n=noise3(q)*.76+noise3(q*2.07)*.39+noise3(q*4.21)*.21;
-if(fine)n+=noise3(q*8.56)*.105+noise3(q*17.3)*.055;
+if(fine && abs(d-n*detail)<.46){
+ vec3 twist=vec3(noise3(q*2.8+9.),noise3(q.yzx*2.9),noise3(q.zxy*3.2));
+ vec3 edge=q+twist*.21;
+ n+=noise3(edge*8.56)*.124+noise3(edge.yzx*17.3)*.068;
+ n+=noise3(edge.zxy*34.9)*.032+noise3(edge*69.3)*.014;
+}
 return smoothstep(-.14,.19,-d+n*detail);}
 // Integrate extinction in world units along the solar ray through other volumes.
 float shade(vec3 pt,vec3 sun,int skip){
@@ -74,7 +81,7 @@ float shade(vec3 pt,vec3 sun,int skip){
  return shadow*(1.-exp(-sum*.68));
 }
 void main(){
-vec2 uv=(gl_FragCoord.xy-.5*res)/res.y;
+vec2 uv=(gl_FragCoord.xy+offsetPx-.5*res)/res.y;
 vec3 ro=eye,rd=normalize(forwardV+(rightV*uv.x+upV*uv.y)*.725/zoom);
 float a=radians(angle),e=radians(elevation);
 vec3 sun=vec3(cos(e)*sin(a),sin(e),cos(e)*cos(a));
@@ -107,8 +114,9 @@ for(int k=0;k<10;k++){
 }
 float T=1.,t=start;
 vec3 col=vec3(0.);
-float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-for(int i=0;i<600;i++){
+float rank=texelFetch(maskTex,ivec2(gl_FragCoord.xy)&ivec2(63),0).r;
+float jitter=fract((rank*255.+.5)/256.+passIndex*.61803399);
+for(int i=0;i<1280;i++){
  if(t>=floorT||t>=1e5||T<.004)break;
  float dt=1e6,nextT=1e6;
  for(int k=0;k<10;k++){
@@ -138,26 +146,58 @@ float op=1.-exp(-rho*dt);
 col+=T*op*mix(ambient+light*(direct+diffuse),sky,clearBG>.5?0.:1.-exp(-max(at-5.,0.)*.024));T*=1.-op;}
 float alpha=1.-T;
 col=clearBG>.5?col/max(.00001,alpha):col+T*background;
-frag=vec4(pow(1.-exp(-col*1.42),vec3(.4545)),clearBG>.5?alpha:1.);}`)
+float opacity=clearBG>.5?alpha:1.;
+vec3 mapped=1.-exp(-col*1.42);
+if(passIndex>0.){
+ vec4 old=texelFetch(historyTex,ivec2(gl_FragCoord.xy),0);
+ float total=old.a*passIndex+opacity;
+ mapped=(pow(old.rgb,vec3(2.2))*old.a*passIndex+mapped*opacity)/max(total,.000001);
+ opacity=total/(passIndex+1.);
+}
+frag=vec4(pow(mapped,vec3(1./2.2)),opacity);}`)
 g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
 g.useProgram(program)
 let data=new Uint8Array(64**3),x=31891
 for(let i=0;i<data.length;i++){x=(Math.imul(x,1664525)+1013904223)>>>0;data[i]=x>>>24}
 g.bindTexture(g.TEXTURE_3D,g.createTexture());g.texParameteri(g.TEXTURE_3D,g.TEXTURE_MIN_FILTER,g.LINEAR)
 g.texImage3D(g.TEXTURE_3D,0,g.R8,64,64,64,0,g.RED,g.UNSIGNED_BYTE,data)
-return function draw(settings,transparent=false,steps=64){
+// Periodic void-and-cluster ranks, generated once for offline use.
+const mask=Uint8Array.from(atob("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"),s=>s.charCodeAt(0))
+function texture2(unit,key,w,h,data){
+ g.activeTexture(g.TEXTURE0+unit);g.bindTexture(g.TEXTURE_2D,g.createTexture())
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST)
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST)
+ g.texImage2D(g.TEXTURE_2D,0,data?g.R8:g.RGBA8,w,h,0,data?g.RED:g.RGBA,g.UNSIGNED_BYTE,data)
+ g.uniform1i(g.getUniformLocation(program,key),unit)
+}
+texture2(1,'maskTex',64,64,mask)
+texture2(2,'historyTex',1,1,null)
+let hw=0,hh=0
+const pattern=[[-.375,-.125],[.375,.125],[-.125,.375],[.125,-.375],[.375,-.125],[-.375,.125],[.125,.375],[-.125,-.375]]
+return function draw(settings,transparent=false,steps=64,pass=0,total=1){
 g.viewport(0,0,canvas.width,canvas.height)
 g.uniform2f(g.getUniformLocation(program,'res'),canvas.width,canvas.height)
 const loc=k=>g.getUniformLocation(program,k),cs=settings.clouds
 for(let [k,v] of Object.entries({groundOn:0,groundY:-2.1,shadow:.9,...settings.light,clearBG:+transparent,steps}))g.uniform1f(loc(k),v)
 for(let [k,v] of Object.entries(basis(settings)))g.uniform3fv(loc(k),v)
+g.uniform1f(loc('passIndex'),pass)
+let offset=pattern[pass%8]
+if(total===2)offset=pass?[.2,-.2]:[-.2,.2]
+g.uniform2fv(loc('offsetPx'),offset)
 g.uniform1i(loc('count'),cs.length)
 function send(k,f){g.uniform4fv(loc(k+'[0]'),new Float32Array(cs.flatMap(f)))}
 send('centers',c=>[...c.pos,c.seed])
 send('sizes',c=>[c.width,c.height,c.depth,Math.max(2.16,...c.parts.map(([x,y,z,r])=>Math.hypot(x,y-.24,z)+r+.64))])
 send('props',c=>[c.detail,c.density,Math.cos(c.spin*Math.PI/180),Math.sin(c.spin*Math.PI/180)])
 send('lobes',c=>c.parts.flat())
-g.drawArrays(g.TRIANGLES,0,3)}
+g.drawArrays(g.TRIANGLES,0,3)
+if(pass+1<total){
+ if(hw!==canvas.width||hh!==canvas.height){
+ hw=canvas.width;hh=canvas.height
+ g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,hw,hh,0,g.RGBA,g.UNSIGNED_BYTE,null)}
+ g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,hw,hh)
+}
+}
 }
 function basis({yaw:a,pitch:b,eye}){
 const x=Math.sin(a),z=Math.cos(a),y=Math.sin(b),h=Math.cos(b)
@@ -183,12 +223,46 @@ if(z<.03)return
 let n=document.createElement('span');n.className='pin'+(i===(sculpt?part:sel)?' hot':'');n.style.left=x+'px';n.style.top=y+'px';n.textContent=i+1;$('pins').append(n);marks.push({x,y,i,z})})}
 $('status').textContent='Cloud '+(sel+1)+' / '+S.clouds.length+'  ·  '+mode+'  ·  '+len(sub(S.eye,C().pos)).toFixed(1)+' units'
 }
-function render(fine=false){
-let q=$('quality').selectedIndex,w=(fine?[960,640,1440]:[448,288,640])[q]
-if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
-draw(S,$('bg').selectedIndex===1,(fine?[92,60,136]:[36,26,44])[q]);pins()
+const gl=canvas.getContext('webgl2')
+let generation=0,fence=null,exporting=false
+const profiles=[
+ // moving width, moving steps, still width, still steps, still passes
+ [432,38,864,84,1],[768,64,1536,144,2],[1152,92,2112,192,4],[960,80,2592,232,8]]
+function renderPass(w,steps,index,total,label){
+ if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
+ draw(S,$('bg').selectedIndex===1,steps,index,total)
+ $('progress').textContent=label+' · '+w+' × '+canvas.height+' · '+steps+' steps'
+ $('pass').textContent=total>1?'Pass '+(index+1)+' / '+total:''
+ pins()
+ if(fence)gl.deleteSync(fence)
+ fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()
 }
-function refresh(){if(S.light.groundOn&&$('bg').selectedIndex===0)S.eye[1]=Math.max(S.eye[1],S.light.groundY+.06);if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();clearTimeout(timer);timer=setTimeout(()=>render(true),260)})}
+function ready(){
+ if(!fence)return true
+ if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED)return false
+ gl.deleteSync(fence);fence=null;return true
+}
+function refine(id,index=0){
+ if(id!==generation||exporting)return
+ if(!ready()){requestAnimationFrame(()=>refine(id,index));return}
+ let [,,w,n,total]=profiles[$('quality').selectedIndex]
+ renderPass(w,n,index,total,'Still')
+ if(index+1<total)requestAnimationFrame(()=>refine(id,index+1))
+}
+function moving(){
+ if(!ready()){frame=requestAnimationFrame(moving);return}
+ frame=0
+ let [w,n]=profiles[$('quality').selectedIndex]
+ renderPass(w,n,0,1,wind?'Wind · Pause to refine':'Preview')
+ let id=generation
+ clearTimeout(timer)
+ if(!wind)timer=setTimeout(()=>refine(id),240)
+}
+function refresh(){
+ if(S.light.groundOn&&$('bg').selectedIndex===0)S.eye[1]=Math.max(S.eye[1],S.light.groundY+.06)
+ generation++
+ if(!exporting&&!frame)frame=requestAnimationFrame(moving)
+}
 const tips={Orbit:'Drag to orbit · Click a cloud to select · Scroll to travel · Right-drag to pan',Move:'Grab a cloud or its number to move it · Shift-drag vertically for depth · Drag empty sky to orbit',Sculpt:'Drag a numbered puff to reshape the cloud · Adjust its radius below · Drag empty sky to orbit',Walk:'Drag to look · W A S D to walk at a fixed altitude · Shift to move faster · Esc to orbit',Fly:'Drag to look · W A S D to fly · Q down / E up · Shift for speed · Scroll to glide · Esc to orbit'}
 function setMode(m){mode=m;keys.clear();pivot=C().pos.slice();for(let b of $('tools').children)b.classList.toggle('on',b.textContent===m);$('hint').textContent=tips[m];sync();refresh()}
 for(let b of $('tools').children)b.onclick=()=>setMode(b.textContent)
@@ -293,7 +367,7 @@ if(mode==='Walk')f=[Math.sin(S.yaw),0,-Math.cos(S.yaw)]
 for(let [a,b,v] of [['w','s',f],['d','a',r],['e','q',[0,mode==='Walk'?0:1,0]]])S.eye=add(S.eye,v,speed*(keys.has(a)-keys.has(b)))}
 if(move||wind)refresh()
 requestAnimationFrame(tick)}
-function play(v){wind=v;$('play').textContent=v?'Ⅱ Pause':'▷ Wind'}
+function play(v){wind=v;refresh();$('play').textContent=v?'Ⅱ Pause':'▷ Wind'}
 $('play').onclick=()=>play(!wind)
 $('quality').onchange=$('bg').onchange=refresh
 function download(name,blob){if(!blob)throw Error('Export failed. Try a smaller size.');let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
@@ -313,8 +387,25 @@ $('load').onclick=()=>$('file').click()
 $('file').onchange=async()=>{try{
 let scene=parseScene(JSON.parse(await $('file').files[0].text()));checkpoint();play(false);S=scene;sel=part=0;setMode('Orbit');$('msg').textContent='Scene loaded.'}
 catch{$('msg').textContent='Choose a Cloudroom scene or preset JSON file.'}$('file').value=''}
-$('png').onclick=()=>{play(false);let w=+$('size').value
-if(w>canvas.getContext('webgl2').getParameter(0x84E8))return $('msg').textContent='Choose a smaller export size.'
-canvas.width=w;canvas.height=w*9/16;draw(S,$('bg').selectedIndex===1,144);canvas.toBlob(b=>download('Cloudroom.png',b));refresh()}
+$('png').onclick=()=>{
+ const w=+$('size').value
+ if(w>gl.getParameter(gl.MAX_RENDERBUFFER_SIZE))return $('msg').textContent='Choose a smaller export size.'
+ play(false);exporting=true;cancelAnimationFrame(frame);frame=0
+ const id=generation,q=$('quality').selectedIndex,total=[1,2,4,8][q]
+ $('png').disabled=true
+ function end(){exporting=false;$('png').disabled=false;refresh()}
+ function step(i){
+  if(id!==generation){$('msg').textContent='Export canceled because the scene changed.';end();return}
+  if(!ready()){requestAnimationFrame(()=>step(i));return}
+  if(i<total){
+   renderPass(w,[144,160,200,240][q],i,total,'Exporting')
+   requestAnimationFrame(()=>step(i+1));return
+  }
+  canvas.toBlob(b=>{if(b){download('Cloudroom.png',b);$('msg').textContent='PNG ready.'}else $('msg').textContent='Try a smaller export size.';end()})
+ }
+ $('msg').textContent='Rendering PNG. Keep the scene still until it finishes.'
+ step(0)
+}
 setMode('Orbit');requestAnimationFrame(tick)
 </script>
+
