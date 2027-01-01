@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#101418;color:#e9e8e3;font:14px system-ui;--gold:#ffbf8b}header,nav,label,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}header,label,.row{justify-content:space-between}header{padding:15px 2vw;border-bottom:1px solid #32383f}h1{font:32px Georgia;margin:0}small,h2{font:600 11px system-ui;letter-spacing:1.7px;text-transform:uppercase;color:var(--gold)}h2{margin:18px 0 12px}main{display:grid;grid-template-columns:minmax(0,1fr) 304px}section{padding:1.6vw;position:sticky;top:0;align-self:start}aside{padding:0 20px 24px;background:#181e24;border-left:1px solid #313840;min-height:92vh}button,select{cursor:pointer;border:1px solid #384049;border-radius:7px;background:#242b32;color:inherit;padding:9px 11px;font:inherit}button:hover,select:hover{border-color:var(--gold)}button.on,#png{background:var(--gold);color:#231a15}#stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;margin:13px 0;touch-action:none;background:repeating-conic-gradient(#292f36 0 25%,#343b42 0 50%) 0/24px 24px;cursor:grab}canvas,#pins{position:absolute;width:100%;height:100%;inset:0}#pins{pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);background:#111921ab;border:1px solid white;border-radius:50%;width:26px;height:26px;color:white;text-align:center;line-height:24px}.hot{background:#ffbf8b;color:#121212}input{width:100%;accent-color:var(--gold);height:13px;margin:0 0 8px}output{font:13px monospace;color:#ffd0ac}p,summary,a,#status{color:#abbac5;line-height:1.55}a,summary{cursor:pointer}summary{margin:14px 0}#hint{min-height:44px}#status{font:12px monospace}#list{flex:1}#tools{gap:4px}#tools button{padding:8px 10px}hr{border:none;border-top:1px solid #343a41;margin:17px 0}button:disabled{opacity:.4}body.big aside,body.big header{display:none}body.big main{display:block;max-width:154vh;margin:auto}body.big section{padding:10px}
 @media(max-width:900px){main{display:block}section{position:relative;padding:12px}aside{min-height:0}button,select{padding:8px;font-size:13px}header{padding:12px}input{height:19px}}
 </style>
-<header><div><small>Atmosphere Studio &nbsp; / &nbsp; 02.2</small><h1>Cloudroom</h1></div><nav><button id=undo>Undo</button><button id=load>Open scene</button><input type=file id=file accept=".json" hidden><button id=save>Save scene</button><button id=code>Game code</button></nav></header>
+<header><div><small>Atmosphere Studio &nbsp; / &nbsp; 02.3</small><h1>Cloudroom</h1></div><nav><button id=undo>Undo</button><button id=load>Open scene</button><input type=file id=file accept=".json" hidden><button id=save>Save scene</button><button id=code>Game code</button></nav></header>
 <main><section><div class=row><nav id=tools><button>Orbit</button><button>Move</button><button>Sculpt</button><button>Walk</button><button>Fly</button></nav><nav><button id=focusCloud>Frame</button><button id=home>See all</button><button id=big>Expand</button></nav></div>
 <div id=stage><canvas id=view width=640 height=360></canvas><div id=pins></div></div>
 <div class=row><nav><button id=play>▷ Wind</button><button id=inside>Enter cloud</button></nav><span id=status></span></div><p id=hint></p>
@@ -14,7 +14,7 @@
 <p>Load the downloaded game code as a classic WebGL 2 script. Use a dedicated canvas. Call <code>const draw = createCloud(canvas)</code> once and <code>draw(scene, true, 48)</code> with parsed scene JSON. Update scene.eye, yaw, pitch (radians) and light.time (seconds) before each frame. Use false for a sky background. Ground sits at the selected world height. Transparent mode hides it but keeps cloud-to-cloud shading. Shadow strength controls both receivers. Try Meadow and Shadow view to see the shadows from above. <a href="https://github.com/dcollierphoto/atmosphere-studio/blob/main/Atmosphere-Studio-Recipes.md">Read the recipes</a> · <a href="classic.html">Classic version</a></p></details>
 </section><aside><div class=row><h2>Clouds</h2><button id=add>+ Add cloud</button></div><nav><select id=list aria-label=Cloud></select><button id=copy>Copy</button><button id=del>Delete</button></nav><div id=sculpt></div><div id=object></div><hr><div class=row><h2>Sky & camera</h2><select id=look aria-label=Lighting><option>Meadow</option><option>Apricot dusk</option><option>Island noon</option><option>Storm front</option><option>Silver lining</option></select></div><nav style="margin:12px 0"><button id=ground>Ground</button><button id=overview>Shadow view</button></nav><div id=terrain></div><div id=light></div></aside></main>
 <script id=engine>
-// Cloudroom 2.2 | WebGL2. draw(settings, transparent, steps)
+// Cloudroom 2.3 | WebGL2. draw(settings, transparent, steps)
 function createCloud(canvas){
 const g=canvas.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true})
 if(!g)throw Error('WebGL 2 is required. Enable hardware acceleration or try another browser.')
@@ -80,7 +80,25 @@ float shade(vec3 pt,vec3 sun,int skip){
  }
  return shadow*(1.-exp(-sum*.68));
 }
+// Single-frame bilateral resolve for pointer motion. No history from older poses.
+uniform bool resolveMotion;
+vec4 smoothPreview(){
+ ivec2 px=ivec2(gl_FragCoord.xy);
+ vec4 center=texelFetch(historyTex,px,0);
+ vec4 sum=vec4(0.);
+ float weights=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  ivec2 pos=clamp(px+ivec2(x,y),ivec2(0),ivec2(res)-1);
+  vec4 c=texelFetch(historyTex,pos,0);
+  vec4 delta=vec4(c.rgb*c.a-center.rgb*center.a,c.a-center.a);
+  float w=float((2-abs(x))*(2-abs(y)))/(1.+24.*dot(delta,delta));
+  sum+=vec4(c.rgb*c.a,c.a)*w;
+  weights+=w;
+ }
+ return vec4(sum.rgb/max(.00001,sum.a),sum.a/weights);
+}
 void main(){
+if(resolveMotion){frag=smoothPreview();return;}
 vec2 uv=(gl_FragCoord.xy+offsetPx-.5*res)/res.y;
 vec3 ro=eye,rd=normalize(forwardV+(rightV*uv.x+upV*uv.y)*.725/zoom);
 float a=radians(angle),e=radians(elevation);
@@ -174,7 +192,7 @@ texture2(1,'maskTex',64,64,mask)
 texture2(2,'historyTex',1,1,null)
 let hw=0,hh=0
 const pattern=[[-.375,-.125],[.375,.125],[-.125,.375],[.125,-.375],[.375,-.125],[-.375,.125],[.125,.375],[-.125,-.375]]
-return function draw(settings,transparent=false,steps=64,pass=0,total=1){
+return function draw(settings,transparent=false,steps=64,pass=0,total=1,smoothMotion=false){
 g.viewport(0,0,canvas.width,canvas.height)
 g.uniform2f(g.getUniformLocation(program,'res'),canvas.width,canvas.height)
 const loc=k=>g.getUniformLocation(program,k),cs=settings.clouds
@@ -191,11 +209,16 @@ send('sizes',c=>[c.width,c.height,c.depth,Math.max(2.16,...c.parts.map(([x,y,z,r
 send('props',c=>[c.detail,c.density,Math.cos(c.spin*Math.PI/180),Math.sin(c.spin*Math.PI/180)])
 send('lobes',c=>c.parts.flat())
 g.drawArrays(g.TRIANGLES,0,3)
-if(pass+1<total){
+if(smoothMotion||pass+1<total){
  if(hw!==canvas.width||hh!==canvas.height){
  hw=canvas.width;hh=canvas.height
  g.texImage2D(g.TEXTURE_2D,0,g.RGBA8,hw,hh,0,g.RGBA,g.UNSIGNED_BYTE,null)}
  g.copyTexSubImage2D(g.TEXTURE_2D,0,0,0,0,0,hw,hh)
+ if(smoothMotion){
+  g.uniform1i(loc('resolveMotion'),1)
+  g.drawArrays(g.TRIANGLES,0,3)
+  g.uniform1i(loc('resolveMotion'),0)
+ }
 }
 }
 }
@@ -228,9 +251,10 @@ let generation=0,fence=null,exporting=false
 const profiles=[
  // moving width, moving steps, still width, still steps, still passes
  [432,38,864,84,1],[768,64,1536,144,2],[1152,92,2112,192,4],[960,80,2592,232,8]]
-function renderPass(w,steps,index,total,label){
+let pointerMoved=false
+function renderPass(w,steps,index,total,label,smooth=false){
  if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
- draw(S,$('bg').selectedIndex===1,steps,index,total)
+ draw(S,$('bg').selectedIndex===1,steps,index,total,smooth)
  $('progress').textContent=label+' · '+w+' × '+canvas.height+' · '+steps+' steps'
  $('pass').textContent=total>1?'Pass '+(index+1)+' / '+total:''
  pins()
@@ -253,7 +277,8 @@ function moving(){
  if(!ready()){frame=requestAnimationFrame(moving);return}
  frame=0
  let [w,n]=profiles[$('quality').selectedIndex]
- renderPass(w,n,0,1,wind?'Wind · Pause to refine':'Preview')
+ renderPass(w,n,0,1,wind?'Wind · Pause to refine':'Preview',pointerMoved)
+ pointerMoved=false
  let id=generation
  clearTimeout(timer)
  if(!wind)timer=setTimeout(()=>refine(id),240)
@@ -330,6 +355,8 @@ drag={id:e.pointerId,type,idx,x:e.clientX,y:e.clientY,moved:0,z:Math.max(.2,type
 stage.onpointermove=e=>{
 if(!drag||drag.id!==e.pointerId)return
 let dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.moved+=Math.abs(dx)+Math.abs(dy)
+if(!dx&&!dy)return
+if(['orbit','look','pan'].includes(drag.type))pointerMoved=true
 let {forwardV:f,rightV:r,upV:u}=B(),m=drag.z*.725/(stage.clientHeight*S.light.zoom)
 let delta=e.shiftKey?add([0,0,0],f,-dy*m*2):add(add([0,0,0],r,dx*m),u,-dy*m)
 switch(drag.type){
@@ -346,7 +373,7 @@ refresh()}
 stage.onlostpointercapture=e=>{if(!drag||drag.id!==e.pointerId)return
 if(drag.type==='orbit'&&drag.moved<4&&drag.idx>=0)select(drag.idx)
 if(drag.type==='puff')sync();drag=null}
-stage.onwheel=e=>{e.preventDefault();let step=clip(e.deltaY*(e.deltaMode?16:1),-180,180)*.003
+stage.onwheel=e=>{e.preventDefault();pointerMoved=true;let step=clip(e.deltaY*(e.deltaMode?16:1),-180,180)*.003
 S.eye=add(S.eye,mode==='Walk'?[Math.sin(S.yaw),0,-Math.cos(S.yaw)]:B().forwardV,-step);if(dot(sub(pivot,S.eye),B().forwardV)<.1&&!['Walk','Fly'].includes(mode))setMode('Fly');refresh()}
 window.onresize=pins
 window.onkeydown=e=>{
@@ -408,4 +435,5 @@ $('png').onclick=()=>{
 }
 setMode('Orbit');requestAnimationFrame(tick)
 </script>
+
 
