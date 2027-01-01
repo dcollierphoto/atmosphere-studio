@@ -304,9 +304,9 @@ let s=clone(initial)
 if(!data.version){s.clouds=[cloud()];for(let [k] of objRows)if(k in data)s.clouds[0][k]=data[k];for(let [k] of lightRows)s.light[k]=data[k];s.eye=[0,.03,4];s.light.groundOn=0}
 else s=data
 s.light={groundOn:0,groundY:-2.1,shadow:.9,...s.light}
-if(!valid(s.light,terrainRows)||![0,1].includes(s.light.groundOn))throw Error('Ground settings')
 let vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<1e5)
 let valid=(o,rows)=>rows.every(([k,_,a,b])=>Number.isFinite(o[k])&&o[k]>=a&&o[k]<=b)
+if(!valid(s.light,terrainRows)||![0,1].includes(s.light.groundOn))throw Error("Ground settings")
 if(s.version!==2||!vec(s.eye,3)||!vec([s.yaw,s.pitch],2)||!valid(s.light,lightRows)||!Array.isArray(s.clouds)||!s.clouds.length||s.clouds.length>10||!s.clouds.every(c=>vec(c.pos,3)&&valid(c,objRows)&&c.parts.length===5&&c.parts.every(v=>vec(v,4)&&v.every(x=>Math.abs(x)<=1.7)&&v[3]>0)))throw Error('Invalid scene')
 return s}
 $('load').onclick=()=>$('file').click()
