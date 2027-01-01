@@ -11,10 +11,10 @@
 <p id=msg role=status></p>
 <details><summary>Controls & game integration</summary><p>Click a cloud in Orbit or choose its number in Move. Drag empty sky to orbit. Scroll to travel forward or backward. Right-drag to pan. Frame centers the selected cloud. See all recovers the whole scene. On a trackpad use two-finger scrolling.</p>
 <p>In Sculpt drag a numbered puff, then adjust its radius or depth. For finer placement orbit to another angle. In Fly drag to look, use WASD to travel, Q/E to descend or rise and Shift for speed. Hold W to pass through. Escape returns to Orbit. Undo restores edits. Save scene downloads JSON including your camera and light. Open scene also accepts original Cloudroom presets.</p>
-<p>Load the downloaded game code as a classic WebGL 2 script. Use a dedicated canvas. Call <code>const draw = createCloud(canvas)</code> once and <code>draw(scene, true, 48)</code> with parsed scene JSON. Update scene.eye, yaw, pitch (radians) and light.time (seconds) before each frame. Use false for a sky background. Shadows are local to each cloud. <a href="https://github.com/dcollierphoto/atmosphere-studio/blob/main/Atmosphere-Studio-Recipes.md">Read the recipes</a> · <a href="classic.html">Classic version</a></p></details>
-</section><aside><div class=row><h2>Clouds</h2><button id=add>+ Add cloud</button></div><nav><select id=list aria-label=Cloud></select><button id=copy>Copy</button><button id=del>Delete</button></nav><div id=sculpt></div><div id=object></div><hr><div class=row><h2>Sky & camera</h2><select id=look aria-label=Lighting><option>Apricot dusk</option><option>Island noon</option><option>Storm front</option><option>Silver lining</option></select></div><div id=light></div></aside></main>
+<p>Load the downloaded game code as a classic WebGL 2 script. Use a dedicated canvas. Call <code>const draw = createCloud(canvas)</code> once and <code>draw(scene, true, 48)</code> with parsed scene JSON. Update scene.eye, yaw, pitch (radians) and light.time (seconds) before each frame. Use false for a sky background. Ground sits at the selected world height. Transparent mode hides it but keeps cloud-to-cloud shading. Shadow strength controls both receivers. Try Meadow and Shadow view to see the shadows from above. <a href="https://github.com/dcollierphoto/atmosphere-studio/blob/main/Atmosphere-Studio-Recipes.md">Read the recipes</a> · <a href="classic.html">Classic version</a></p></details>
+</section><aside><div class=row><h2>Clouds</h2><button id=add>+ Add cloud</button></div><nav><select id=list aria-label=Cloud></select><button id=copy>Copy</button><button id=del>Delete</button></nav><div id=sculpt></div><div id=object></div><hr><div class=row><h2>Sky & camera</h2><select id=look aria-label=Lighting><option>Meadow</option><option>Apricot dusk</option><option>Island noon</option><option>Storm front</option><option>Silver lining</option></select></div><nav style="margin:12px 0"><button id=ground>Ground</button><button id=overview>Shadow view</button></nav><div id=terrain></div><div id=light></div></aside></main>
 <script id=engine>
-// Cloudroom 2.0 | WebGL2. draw(settings, transparent, steps)
+// Cloudroom 2.1 | WebGL2. draw(settings, transparent, steps)
 function createCloud(canvas){
 const g=canvas.getContext('webgl2',{premultipliedAlpha:false,preserveDrawingBuffer:true})
 if(!g)throw Error('WebGL 2 is required. Enable hardware acceleration or try another browser.')
@@ -32,6 +32,7 @@ out vec4 frag;
 uniform vec3 eye,forwardV,rightV,upV;
 uniform vec4 centers[10],sizes[10],props[10],lobes[50];
 uniform int count;
+uniform float groundOn,groundY,shadow;
 vec3 localDir(vec3 p,int k){
 vec2 r=props[k].zw;
 return vec3(dot(p.xz,r),p.y,dot(p.xz,vec2(-r.y,r.x)))/sizes[k].xyz;}
@@ -47,6 +48,31 @@ vec3 q=p*3.+vec3(seed*2.31-time*.13,seed*.82-time*.04,seed);
 float n=noise3(q)*.76+noise3(q*2.07)*.39+noise3(q*4.21)*.21;
 if(fine)n+=noise3(q*8.56)*.105+noise3(q*17.3)*.055;
 return smoothstep(-.14,.19,-d+n*detail);}
+// Integrate extinction in world units along the solar ray through other volumes.
+float shade(vec3 pt,vec3 sun,int skip){
+ if(shadow<=0.||sun.y<=0.)return 0.;
+ float sum=0.;
+ for(int k=0;k<10;k++){
+  if(k>=count||sum>7.)break;
+  if(k==skip)continue;
+  vec3 o=localDir(pt-centers[k].xyz,k),v=localDir(sun,k);
+  float rate=length(v);v/=rate;
+  float mid=-dot(v,o);
+  vec3 perp=o+v*mid;
+  float h=sizes[k].w*sizes[k].w-dot(perp,perp);
+  if(h<=0.)continue;
+  float r=sqrt(h),a=max(-mid,-r);
+  if(a>=r)continue;
+  int samples=steps<50.?9:(skip<0?28:15);
+  float dx=(r-a)/float(samples);
+  for(int j=0;j<28;j++){
+   if(j>=samples||sum>7.)break;
+   vec3 q=perp+v*(a+(float(j)+.5)*dx);
+   sum+=field(q,false,k)*props[k].y*dx/rate;
+  }
+ }
+ return shadow*(1.-exp(-sum*.68));
+}
 void main(){
 vec2 uv=(gl_FragCoord.xy-.5*res)/res.y;
 vec3 ro=eye,rd=normalize(forwardV+(rightV*uv.x+upV*uv.y)*.725/zoom);
@@ -56,6 +82,19 @@ float mu=max(0.,dot(rd,sun));
 vec3 sky=mix(mix(vec3(.73,.86,1.),vec3(.078,.31,.65),smoothstep(-.65,.55,rd.y*1.55)),mix(vec3(1.,.48,.26),vec3(.065,.08,.21),smoothstep(-.6,.55,rd.y*1.55)),warmth);
 vec3 light=mix(vec3(1.,.98,.91),vec3(1.,.52,.24),warmth);
 sky+=light*(.48*pow(mu,28.)+3.*pow(mu,1500.));
+float floorT=1e6;
+vec3 background=sky;
+if(clearBG<.5&&groundOn>.5&&ro.y>groundY&&rd.y<-.0001){
+ floorT=(groundY-ro.y)/rd.y;
+ vec3 hit=ro+rd*floorT;
+ float haze=1.-exp(-max(floorT-5.,0.)*.036);
+ float cover=floorT<150.?shade(hit,sun,-1):0.;
+ vec3 grass=mix(vec3(.17,.235,.105),vec3(.39,.32,.145),.5+noise3(hit*.72));
+ grass*=1.+.16*noise3(hit*5.)+.06*noise3(hit*31.);
+ vec3 fill=mix(vec3(.29,.39,.57),vec3(.37,.29,.39),warmth);
+ vec3 ground=grass*(fill+light*(1.-cover)*1.7*pow(max(0.,sun.y),.55));
+ background=mix(ground,sky,haze);
+}
 float lo[10],hi[10],speed[10],start=1e6;
 vec3 origin[10],dir[10];
 for(int k=0;k<10;k++){
@@ -70,14 +109,14 @@ float T=1.,t=start;
 vec3 col=vec3(0.);
 float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
 for(int i=0;i<600;i++){
- if(t>=1e5||T<.004)break;
+ if(t>=floorT||t>=1e5||T<.004)break;
  float dt=1e6,nextT=1e6;
  for(int k=0;k<10;k++){
  if(k>=count)break;
  if(t<lo[k])nextT=min(nextT,lo[k]);
  else if(t<hi[k])dt=min(dt,4./(steps*speed[k]));}
  if(dt>1e5){t=nextT;continue;}
- dt=min(dt,nextT-t);
+ dt=min(dt,min(floorT,nextT)-t);
  float at=t+jitter*dt;t+=dt;
  float rho=0.;int id=0;vec3 p=vec3(0.);
  for(int k=0;k<10;k++){
@@ -91,13 +130,14 @@ for(int i=0;i<600;i++){
 float tau=0.,s=.044;
 for(int j=0;j<6;j++){tau+=field(p+normalize(ls)*s,false,id)*s*.8;s*=1.86;}
 tau*=props[id].y/length(ls);
-float direct=exp(-tau)*(1.+4.*pow(mu,14.));
-float diffuse=bounce*(.42*exp(-tau*.32)+.19*exp(-tau*.09));
+float cover=shade(ro+rd*at,sun,id);
+float direct=(1.-cover)*smoothstep(-.035,.03,sun.y)*exp(-tau)*(1.+4.*pow(mu,14.));
+float diffuse=(1.-cover*.7)*bounce*(.42*exp(-tau*.32)+.19*exp(-tau*.09));
 vec3 ambient=mix(vec3(.23,.33,.51),vec3(.125,.062,.113),warmth)*clamp(.86+p.y*.54,.32,1.6);
 float op=1.-exp(-rho*dt);
 col+=T*op*mix(ambient+light*(direct+diffuse),sky,clearBG>.5?0.:1.-exp(-max(at-5.,0.)*.024));T*=1.-op;}
 float alpha=1.-T;
-col=clearBG>.5?col/max(.00001,alpha):col+T*sky;
+col=clearBG>.5?col/max(.00001,alpha):col+T*background;
 frag=vec4(pow(1.-exp(-col*1.42),vec3(.4545)),clearBG>.5?alpha:1.);}`)
 g.linkProgram(program);if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program))
 g.useProgram(program)
@@ -109,7 +149,7 @@ return function draw(settings,transparent=false,steps=64){
 g.viewport(0,0,canvas.width,canvas.height)
 g.uniform2f(g.getUniformLocation(program,'res'),canvas.width,canvas.height)
 const loc=k=>g.getUniformLocation(program,k),cs=settings.clouds
-for(let [k,v] of Object.entries({...settings.light,clearBG:+transparent,steps}))g.uniform1f(loc(k),v)
+for(let [k,v] of Object.entries({groundOn:0,groundY:-2.1,shadow:.9,...settings.light,clearBG:+transparent,steps}))g.uniform1f(loc(k),v)
 for(let [k,v] of Object.entries(basis(settings)))g.uniform3fv(loc(k),v)
 g.uniform1i(loc('count'),cs.length)
 function send(k,f){g.uniform4fv(loc(k+'[0]'),new Float32Array(cs.flatMap(f)))}
@@ -124,9 +164,9 @@ const x=Math.sin(a),z=Math.cos(a),y=Math.sin(b),h=Math.cos(b)
 return {eye,forwardV:[x*h,y,-z*h],rightV:[z,0,x],upV:[-x*y,h,z*y]}}
 </script><script>const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),add=(a,b,m=1)=>a.map((v,i)=>v+b[i]*m),sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),clone=x=>JSON.parse(JSON.stringify(x))
 window.onerror=m=>$('msg').textContent=m
-const draw=createCloud(canvas),looks=[[117,16,1,.87],[-56,53,0,1.3],[-154,9,.38,.25],[177,10,.72,.6]]
+const draw=createCloud(canvas),looks=[[82,49,.49,.95],[117,16,1,.87],[-56,53,0,1.3],[-154,9,.38,.25],[177,10,.72,.6]]
 function cloud(pos=[0,0,0],seed=17){return {pos,seed,width:1,height:1,depth:1,spin:0,detail:1,density:10,parts:[[-.34,.66,0,.78],[.45,.36,.22,.69],[-1.05,.26,.21,.5],[.98,.15,-.1,.5],[-.22,.16,.68,.44]]}}
-const initial={version:2,eye:[0,.1,5],yaw:0,pitch:0,light:{angle:117,elevation:16,warmth:1,bounce:.87,zoom:.89,time:0},clouds:[cloud(),Object.assign(cloud([-4.6,-.85,-4],86),{width:1.55,height:.68}),Object.assign(cloud([4.3,-.48,-3],42),{height:1.2,width:1.45})]}
+const initial={version:2,eye:[0,1.5,7],yaw:0,pitch:-.268,light:{groundOn:1,groundY:-2.1,shadow:.9,angle:82,elevation:49,warmth:.49,bounce:.95,zoom:.84,time:0},clouds:[cloud(),Object.assign(cloud([-4.6,-.85,-4],86),{width:1.55,height:.68}),Object.assign(cloud([4.3,-.48,-3],42),{height:1.2,width:1.45})]}
 let S=clone(initial),sel=0,part=0,mode='Orbit',drag=null,wind=false,stack=[],keys=new Set(),frame=0,timer,last=0,marks=[],pivot=[0,0,0]
 const C=()=>S.clouds[sel],P=()=>C().parts[part],B=()=>basis(S),scale=c=>[c.width,c.height,c.depth]
 function checkpoint(){stack.push([clone(S),sel,part]);if(stack.length>40)stack.shift();$('undo').disabled=false}
@@ -148,7 +188,7 @@ let q=$('quality').selectedIndex,w=(fine?[960,640,1440]:[448,288,640])[q]
 if(canvas.width!==w){canvas.width=w;canvas.height=w*9/16}
 draw(S,$('bg').selectedIndex===1,(fine?[92,60,136]:[36,26,44])[q]);pins()
 }
-function refresh(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();clearTimeout(timer);timer=setTimeout(()=>render(true),260)})}
+function refresh(){if(S.light.groundOn&&$('bg').selectedIndex===0)S.eye[1]=Math.max(S.eye[1],S.light.groundY+.06);if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();clearTimeout(timer);timer=setTimeout(()=>render(true),260)})}
 const tips={Orbit:'Drag to orbit · Click a cloud to select · Scroll to travel · Right-drag to pan',Move:'Grab a cloud or its number to move it · Shift-drag vertically for depth · Drag empty sky to orbit',Sculpt:'Drag a numbered puff to reshape the cloud · Adjust its radius below · Drag empty sky to orbit',Walk:'Drag to look · W A S D to walk at a fixed altitude · Shift to move faster · Esc to orbit',Fly:'Drag to look · W A S D to fly · Q down / E up · Shift for speed · Scroll to glide · Esc to orbit'}
 function setMode(m){mode=m;keys.clear();pivot=C().pos.slice();for(let b of $('tools').children)b.classList.toggle('on',b.textContent===m);$('hint').textContent=tips[m];sync();refresh()}
 for(let b of $('tools').children)b.onclick=()=>setMode(b.textContent)
@@ -159,11 +199,17 @@ let label=document.createElement('label')
 label.innerHTML=name+'<output></output><input type=range min="'+min+'" max="'+max+'" step="'+step+'">'
 let [out,input]=label.children;out.value=input.value=+obj[k].toFixed(2)
 input.onpointerdown=checkpoint;input.onkeydown=e=>{if(!e.repeat)checkpoint()}
-input.oninput=()=>{obj[k]=+input.value;out.value=obj[k];if(obj===S.light&&k!=='zoom'&&k!=='time')$('look').selectedIndex=-1;refresh()}
+input.oninput=()=>{obj[k]=+input.value;out.value=obj[k];if(obj===S.light&&['angle','elevation','warmth','bounce'].includes(k))$('look').selectedIndex=-1;refresh()}
 root.append(label)}}
 const objRows=[['width','Width',.25,3],['height','Height',.25,3],['depth','Depth',.25,3],['spin','Rotation °',-180,180,1],['detail','Turbulence',0,1.6],['density','Density',1,22,.1],['seed','Seed',0,999,1]]
 const lightRows=[['angle','Sun direction °',-180,180,1],['elevation','Elevation °',-10,90,1],['warmth','Warmth',0,1],['bounce','Bounce light',0,2],['zoom','Lens zoom',.4,2.5],['time','Wind time',0,500,.01]]
+const terrainRows=[['groundY','Ground level',-10,-.5,.05],['shadow','Shadow strength',0,1]]
+$('ground').onclick=()=>{checkpoint();S.light.groundOn=1-S.light.groundOn;sync();refresh()}
+$('overview').onclick=()=>{checkpoint();S.yaw=0;S.pitch=-.86;S.light.zoom=.83;let p=C().pos.slice();p[1]=(p[1]+S.light.groundY)/2;setMode('Orbit');pivot=p;S.eye=add(p,B().forwardV,-Math.max(8,Math.abs(p[1]-S.light.groundY)*3));refresh()}
 function sync(){
+$('ground').classList.toggle('on',!!S.light.groundOn)
+$('ground').textContent=S.light.groundOn?'Ground on':'Ground off'
+controls('terrain',S.light,terrainRows)
 $('list').innerHTML=S.clouds.map((c,i)=>'<option>Cloud '+(i+1)+'</option>').join('');$('list').selectedIndex=sel
 $('add').disabled=$('copy').disabled=S.clouds.length>=10;$('del').disabled=S.clouds.length===1;$('undo').disabled=!stack.length
 controls('object',C(),objRows);$('object').prepend(Object.assign(document.createElement('h2'),{textContent:'Shape'}))
@@ -255,8 +301,10 @@ $('save').onclick=()=>{play(false);download('Cloudroom-scene.json',new Blob([JSO
 $('code').onclick=()=>download('Cloudroom.js',new Blob([$('engine').textContent],{type:'text/javascript'}))
 function parseScene(data){
 let s=clone(initial)
-if(!data.version){s.clouds=[cloud()];for(let [k] of objRows)if(k in data)s.clouds[0][k]=data[k];for(let [k] of lightRows)s.light[k]=data[k];s.eye=[0,.03,4]}
+if(!data.version){s.clouds=[cloud()];for(let [k] of objRows)if(k in data)s.clouds[0][k]=data[k];for(let [k] of lightRows)s.light[k]=data[k];s.eye=[0,.03,4];s.light.groundOn=0}
 else s=data
+s.light={groundOn:0,groundY:-2.1,shadow:.9,...s.light}
+if(!valid(s.light,terrainRows)||![0,1].includes(s.light.groundOn))throw Error('Ground settings')
 let vec=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<1e5)
 let valid=(o,rows)=>rows.every(([k,_,a,b])=>Number.isFinite(o[k])&&o[k]>=a&&o[k]<=b)
 if(s.version!==2||!vec(s.eye,3)||!vec([s.yaw,s.pitch],2)||!valid(s.light,lightRows)||!Array.isArray(s.clouds)||!s.clouds.length||s.clouds.length>10||!s.clouds.every(c=>vec(c.pos,3)&&valid(c,objRows)&&c.parts.length===5&&c.parts.every(v=>vec(v,4)&&v.every(x=>Math.abs(x)<=1.7)&&v[3]>0)))throw Error('Invalid scene')
